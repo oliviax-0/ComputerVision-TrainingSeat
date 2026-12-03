@@ -24,16 +24,65 @@ notebooks/
 ├── split_akhir_v3.ipynb    # 1. bagi dataset train / val / test (per video/foto, anti bocor)
 ├── training_uas_v3.ipynb   # 2. M0, M1 (2 seed), E1–E4, pilih M2, evaluasi test sekali
 └── demo_uas_v2.ipynb       # 3. demo M0 vs M2 berdampingan, hitung manual, kecepatan, kesalahan M2
+gambar/                     # beberapa gambar hasil yang disalin dari runs_uas_v3 di Drive
 ```
 
 Hanya tiga notebook ini yang dipakai untuk hasil akhir. Notebook percobaan lama (versi split/training sebelumnya, auto-label, dsb.) sengaja tidak dimasukkan.
 
-> **Catatan:** notebook di repo ini **tidak menyimpan output** (sel belum dijalankan). Semua hasil (bobot model, tabel, gambar, video) ada di Google Drive, folder `runs_uas_v3/` (lihat struktur di bawah).
+> **Catatan:** notebook di repo ini **tidak menyimpan output** (sel belum dijalankan). Hasil lengkap (bobot model, tabel, gambar, video) ada di Google Drive, folder `runs_uas_v3/` (lihat struktur di bawah). Ringkasan hasil dan beberapa gambar penting ada di bagian **Hasil** di bawah.
 
 ## ⚠️ Baca dulu sebelum menjalankan
 
 Training di `training_uas_v3.ipynb` memakan waktu **berjam-jam** di GPU T4 Colab (M1 dua seed, tiga percobaan, E4 gabungan, dan M2 seed ke-2), dan kuota GPU Colab gratis bisa habis di tengah jalan.
 **Kalau cuma mau lihat hasilnya, tidak perlu menjalankan ulang.** Cukup buka output yang sudah ada di folder `runs_uas_v3/` di Drive.
+
+## Hasil (set test, dievaluasi sekali)
+
+Angka dari `runs_uas_v3/tabel_test_M0_M1_M2.csv`. M1 dan M2 = rata-rata 2 seed (± std). M2 = `E4_gabungan` (yolo26m, imgsz 960, batch 8) yang dipilih dari val.
+
+| Model | Kelas | P | R | mAP50 | mAP50-95 |
+|---|---|---|---|---|---|
+| M0 | semua kelas | 0.338 | 0.258 | 0.283 | 0.191 |
+| M1 | semua kelas | 0.516 ± 0.010 | 0.325 ± 0.023 | 0.359 ± 0.012 | 0.198 ± 0.011 |
+| M2 | semua kelas | 0.521 ± 0.019 | 0.381 ± 0.004 | **0.398 ± 0.006** | **0.240 ± 0.004** |
+| M0 | kursi_kosong | 0.676 | 0.516 | 0.566 | 0.382 |
+| M2 | kursi_kosong | 0.677 ± 0.014 | 0.500 ± 0.009 | 0.562 ± 0.004 | 0.356 ± 0.001 |
+| M0 | kursi_terisi | 0 | 0 | 0 | 0 |
+| M1 | kursi_terisi | 0.375 ± 0.008 | 0.217 ± 0.015 | 0.218 ± 0.019 | 0.106 ± 0.015 |
+| M2 | kursi_terisi | 0.364 ± 0.025 | 0.262 ± 0.000 | 0.235 ± 0.007 | 0.124 ± 0.010 |
+| M0 | kursi (gabungan) | 0.712 | 0.504 | 0.585 | 0.392 |
+| M2 | kursi (gabungan) | 0.662 ± 0.005 | 0.499 ± 0.006 | 0.555 ± 0.005 | 0.345 ± 0.001 |
+
+M0 tidak bisa mendeteksi `kursi_terisi` sama sekali (COCO cuma punya `chair`). Kalau cuma menghitung "ada kursi atau tidak" (gabungan), M0 masih sedikit lebih baik dari M2.
+
+### Kurva training
+
+| M1 (seed 0) | M2 (E4_gabungan) |
+|---|---|
+| ![M1 results](gambar/M1_results.png) | ![M2 results](gambar/M2_results.png) |
+
+### Confusion matrix di test (normalisasi)
+
+| M1 (seed 0) | M2 (E4_gabungan) |
+|---|---|
+| ![M1 confusion matrix](gambar/M1_test_confusion_matrix.png) | ![M2 confusion matrix](gambar/M2_test_confusion_matrix.png) |
+
+### Kurva Precision-Recall M2 di test
+
+![M2 PR curve](gambar/M2_test_PR_curve.png)
+
+### Demo M0 vs M2 (video baru, belum pernah dilihat model)
+
+Kiri M0 (COCO, kelas `chair`), kanan M2 (hijau = kosong, merah = terisi).
+
+![Demo 1](gambar/demo_M0_vs_M2_1.jpg)
+![Demo 2](gambar/demo_M0_vs_M2_2.jpg)
+
+### Contoh kesalahan M2 di test
+
+Dikelompokkan per jenis: terlewat, salah_kelas, kotak_tidak_pas, deteksi_palsu (kotak putih = label).
+
+![Galeri kesalahan M2](gambar/galeri_kesalahan_M2.jpg)
 
 ## Kebutuhan
 
